@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Database - Customer Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .step-inactive { display: none; }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #3498db;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .preview-box {
+            width: 100%;
+            min-height: 200px;
+            max-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #f1f5f9;
+            border-radius: 0.75rem;
+        }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 400px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="appContainer" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-slate-900 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">Design Database</h1>
+            <p class="text-slate-400 text-sm mt-1">Customer Entry & Media Recording</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progressBar" class="flex border-b border-slate-100">
+            <div id="tab1" class="flex-1 p-4 text-center border-b-2 border-blue-600 font-semibold text-blue-600 transition-all">1. Details</div>
+            <div id="tab2" class="flex-1 p-4 text-center border-b-2 border-transparent text-slate-400 transition-all">2. Media Upload</div>
+        </div>
+
+        <form id="mainForm" class="p-6 md:p-10">
+            <!-- PAGE 1: TEXT INFORMATION -->
+            <div id="step1" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Reference *</label>
+                        <input type="text" name="reference" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">S number *</label>
+                        <input type="text" name="s_number" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Season *</label>
+                        <input type="text" name="season" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Fabric Code *</label>
+                        <input type="text" name="fabric_code" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Description fabric *</label>
+                        <textarea name="description_fabric" required rows="2" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Fabric composition *</label>
+                        <input type="text" name="fabric_composition" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <!-- MODIFICATION ICI : Customer au lieu de Collection -->
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Customer *</label>
+                        <input type="text" name="customer" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter customer name">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Total Quantity *</label>
+                            <input type="number" name="total_quantity" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Qty Available *</label>
+                            <input type="number" name="qty_available" required class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end pt-4">
+                    <button type="button" onclick="nextStep()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg transition-all transform hover:scale-105">
+                        Next Step →
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 2: MEDIA UPLOAD -->
+            <div id="step2" class="step-inactive space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-800 uppercase tracking-wider">Main Image *</label>
+                        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center hover:border-blue-500 transition-colors relative bg-slate-50">
+                            <input type="file" id="fileInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-10" onchange="handleFile(this, 'preview1', 'fileNameDisplay')">
+                            <div id="preview1" class="preview-box text-slate-400">
+                                <div class="flex flex-col items-center p-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <span class="text-sm">Upload Main Image</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border rounded-lg px-3 py-2">
+                            <input type="text" id="fileNameDisplay" placeholder="Filename" class="flex-1 outline-none text-sm font-medium">
+                            <span id="fileExt1" class="text-slate-400 text-sm">.jpg</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-800 uppercase tracking-wider">Zoom Image *</label>
+                        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center hover:border-blue-500 transition-colors relative bg-slate-50">
+                            <input type="file" id="zoomInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-10" onchange="handleFile(this, 'preview2', 'zoomNameDisplay')">
+                            <div id="preview2" class="preview-box text-slate-400">
+                                <div class="flex flex-col items-center p-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <span class="text-sm">Upload Zoom Image</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border rounded-lg px-3 py-2">
+                            <input type="text" id="zoomNameDisplay" placeholder="FilenameZoom" class="flex-1 outline-none text-sm font-medium">
+                            <span id="fileExt2" class="text-slate-400 text-sm">.jpg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-4 pt-10">
+                    <button type="button" onclick="prevStep()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-4 rounded-xl font-semibold transition-all">
+                        ← Back
+                    </button>
+                    <button type="submit" id="submitBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-xl font-bold shadow-xl transition-all flex items-center justify-center gap-3">
+                        <span id="btnText">Save to Database</span>
+                        <div id="btnLoader" class="loader hidden"></div>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- DETAILS PAGE -->
+        <div id="detailsPage" class="hidden p-6 md:p-10 space-y-8 animate-in fade-in duration-500">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold text-slate-900">Success!</h2>
+                <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-sm font-bold">Data Registered</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <h3 class="font-bold border-b pb-2 text-slate-500 uppercase text-xs tracking-widest">Summary Information</h3>
+                    <div id="recapInfo" class="grid grid-cols-2 gap-y-3 text-sm">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="font-bold border-b pb-2 text-slate-500 uppercase text-xs tracking-widest">Media Preview</h3>
+                    <div class="flex gap-4">
+                        <div id="recapImg1" class="w-1/2 aspect-[3/4] bg-slate-100 rounded-lg overflow-hidden border"></div>
+                        <div id="recapImg2" class="w-1/2 aspect-[3/4] bg-slate-100 rounded-lg overflow-hidden border"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 pt-10 border-t">
+                <button onclick="newRequest()" class="flex-[2] bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold shadow-xl transition-all">
+                    New Entry +
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL OVERWRITE -->
+    <div id="dupModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Confirm Upload</h3>
+            <p class="text-slate-600 text-sm mb-6">Are you sure you want to save this entry to the database?</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-slate-100 py-2 rounded-lg font-medium">Cancel</button>
+                <button onclick="confirmSave()" class="flex-1 bg-emerald-600 text-white py-2 rounded-lg font-medium">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxRPaWbtNiS_UGNGiZ-EghEa6x-33rDaB9duSsd0Q6rTmus6pheDbF4-LYSnWWNTKf3/exec";
+        let currentPayload = null;
+
+        const form = document.getElementById('mainForm');
+        const detailsPage = document.getElementById('detailsPage');
+        const progressBar = document.getElementById('progressBar');
+
+        function handleFile(input, previewId, displayId) {
+            const file = input.files[0];
+            if (file) {
+                const nameParts = file.name.split('.');
+                const ext = nameParts.pop();
+                const name = nameParts.join('.');
+                
+                document.getElementById(displayId).value = name;
+                document.getElementById(displayId === 'fileNameDisplay' ? 'fileExt1' : 'fileExt2').innerText = '.' + ext;
+                
+                const preview = document.getElementById(previewId);
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.innerHTML = `<img src="${e.target.result}" class="shadow-sm">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function nextStep() {
+            const requiredFields = document.getElementById('step1').querySelectorAll('[required]');
+            let valid = true;
+            requiredFields.forEach(f => {
+                if(!f.value) { f.classList.add('border-red-400'); valid = false; }
+                else f.classList.remove('border-red-400');
+            });
+            if(!valid) return;
+
+            document.getElementById('step1').classList.add('step-inactive');
+            document.getElementById('step2').classList.remove('step-inactive');
+            document.getElementById('tab1').classList.replace('border-blue-600', 'border-transparent');
+            document.getElementById('tab1').classList.replace('text-blue-600', 'text-slate-400');
+            document.getElementById('tab2').classList.replace('border-transparent', 'border-blue-600');
+            document.getElementById('tab2').classList.replace('text-slate-400', 'text-blue-600');
+        }
+
+        function prevStep() {
+            document.getElementById('step2').classList.add('step-inactive');
+            document.getElementById('step1').classList.remove('step-inactive');
+            const t1 = document.getElementById('tab1');
+            const t2 = document.getElementById('tab2');
+            t1.classList.add('border-blue-600', 'text-blue-600');
+            t1.classList.remove('border-transparent', 'text-slate-400');
+            t2.classList.remove('border-blue-600', 'text-blue-600');
+            t2.classList.add('border-transparent', 'text-slate-400');
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const file1 = document.getElementById('fileInput').files[0];
+            const file2 = document.getElementById('zoomInput').files[0];
+            if(!file1 || !file2) return alert("Images required");
+
+            const formData = new FormData(form);
+            currentPayload = Object.fromEntries(formData.entries());
+            
+            const getBase64 = (file) => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+            });
+
+            currentPayload.file64 = await getBase64(file1);
+            currentPayload.fileName = document.getElementById('fileNameDisplay').value + document.getElementById('fileExt1').innerText;
+            currentPayload.fileMime = file1.type;
+
+            currentPayload.zoom64 = await getBase64(file2);
+            currentPayload.zoomName = document.getElementById('zoomNameDisplay').value + document.getElementById('fileExt2').innerText;
+            currentPayload.zoomMime = file2.type;
+
+            document.getElementById('dupModal').classList.remove('hidden');
+        };
+
+        function closeModal() { document.getElementById('dupModal').classList.add('hidden'); }
+
+        async function confirmSave() {
+            closeModal();
+            const btn = document.getElementById('submitBtn');
+            const btnLoader = document.getElementById('btnLoader');
+            btn.disabled = true;
+            btnLoader.classList.remove('hidden');
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(currentPayload)
+                });
+                const result = await response.json();
+                if(result.result === "success") showRecap();
+                else throw new Error(result.error);
+            } catch (err) {
+                alert("Error: " + err.message);
+                btn.disabled = false;
+                btnLoader.classList.add('hidden');
+            }
+        }
+
+        function showRecap() {
+            form.classList.add('hidden');
+            progressBar.classList.add('hidden');
+            detailsPage.classList.remove('hidden');
+            const infoDiv = document.getElementById('recapInfo');
+            infoDiv.innerHTML = "";
+            const skip = ['file64', 'zoom64', 'fileMime', 'zoomMime', 'fileName', 'zoomName'];
+            for (const [key, value] of Object.entries(currentPayload)) {
+                if(skip.includes(key)) continue;
+                const label = key.replace(/_/g, ' ').toUpperCase();
+                infoDiv.innerHTML += `
+                    <div class="text-slate-500 font-medium">${label}</div>
+                    <div class="text-slate-900 font-semibold truncate">${value}</div>
+                `;
+            }
+            document.getElementById('recapImg1').innerHTML = `<img src="${currentPayload.file64}" class="w-full h-full object-cover">`;
+            document.getElementById('recapImg2').innerHTML = `<img src="${currentPayload.zoom64}" class="w-full h-full object-cover">`;
+        }
+
+        function newRequest() {
+            form.reset();
+            document.getElementById('preview1').innerHTML = '<div class="flex flex-col items-center p-4">...</div>';
+            document.getElementById('preview2').innerHTML = '<div class="flex flex-col items-center p-4">...</div>';
+            form.classList.remove('hidden');
+            progressBar.classList.remove('hidden');
+            detailsPage.classList.add('hidden');
+            const btn = document.getElementById('submitBtn');
+            const btnLoader = document.getElementById('btnLoader');
+            btn.disabled = false;
+            btnLoader.classList.add('hidden');
+            prevStep();
+        }
+    </script>
+</body>
+</html>
